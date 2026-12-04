@@ -1,4 +1,4 @@
-"""Step 1: stream a Lichess monthly .pgn.zst and extract analyzed blitz/rapid games.
+"""Stream a Lichess monthly .pgn.zst and extract analyzed blitz/rapid games.
 
 The 30 GB monthly file is never saved. It is decompressed as it downloads, games are
 filtered on their headers and on whether they contain both [%eval] and [%clk], and
@@ -31,7 +31,7 @@ HDR_RE = re.compile(r'^\[(\w+)\s+"(.*)"\]\s*$')
 BAD_TERMINATIONS = {"Abandoned", "Rules infraction", "Unterminated"}
 
 
-# ------------------------------------------------------------------ input streams
+#  input streams
 def open_text_stream(source: str):
     """Return a text stream for a URL or local path (.pgn.zst or plain .pgn)."""
     if source.startswith("http://") or source.startswith("https://"):
@@ -69,7 +69,7 @@ def iter_games(stream):
         yield headers, " ".join(moves)
 
 
-# ------------------------------------------------------------------ header filter
+#  header filter
 def header_check(h):
     """Return (band, base, inc, tc_cat) if the game is eligible on headers, else None."""
     if h.get("Variant", "Standard") != "Standard":
@@ -96,7 +96,7 @@ def header_check(h):
     return C.band_of((we + be) / 2), base, inc, cat
 
 
-# ------------------------------------------------------------------ per-game parsing
+#  per-game parsing
 def _npm_and_balance(board, color):
     npm = 0
     bal = 0
@@ -215,7 +215,7 @@ def flush(rows, games, out_dir, part):
     return part + 1
 
 
-# ------------------------------------------------------------------ main loop
+#  main loop
 def run(source, out_dir, target_games=150_000, max_scan=20_000_000, workers=None,
         flush_every=10_000, log_every=500_000):
     import shutil
