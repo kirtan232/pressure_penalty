@@ -1,4 +1,4 @@
-"""Step 4: baseline models and a preliminary pressure penalty.
+"""Baseline models and a preliminary pressure penalty.
 
 Task A - rating estimator (regression). Predicts a player's rating from a window of
          their normal-time moves. No clock, time or opponent-rating features.
@@ -48,7 +48,7 @@ def bootstrap_ci(x, n=2000, seed=SEED):
     return (float(np.percentile(means, 2.5)), float(np.percentile(means, 97.5)))
 
 
-# ---------------------------------------------------------------- task A
+# task A
 def rating_models(w, max_train=400_000):
     tr, va, te = (w[w.split == s] for s in ("train", "val", "test"))
     if len(tr) > max_train:
@@ -81,7 +81,7 @@ def rating_models(w, max_train=400_000):
     return res, fitted, best, sizes
 
 
-# ---------------------------------------------------------------- task B
+# task B
 def response_slope(w, model):
     """Slope of estimated rating on true rating, on validation windows.
 
@@ -146,7 +146,7 @@ def pressure_penalty(pairs, model, out, split="test", slope=1.0):
     return summary, p
 
 
-# ---------------------------------------------------------------- task C
+# task C
 CLF_FEATURES = ["frac_remaining", "clk_before", "time_spent", "player_elo", "elo_diff",
                 "tc_rapid", "base", "inc", "ply", "n_legal", "abs_eval_before",
                 "eval_before", "material_balance", "npm_total", "in_check",
@@ -244,7 +244,7 @@ def mistake_classifier(data_dir, out, max_rows=2_000_000):
     return res, cms, shap_imp.sort_values(ascending=False).round(4).to_dict(), sizes, float(pos)
 
 
-# ---------------------------------------------------------------- orchestration
+# Coordination
 def run(data_dir):
     out = os.path.join(data_dir, "figures")
     os.makedirs(out, exist_ok=True)
