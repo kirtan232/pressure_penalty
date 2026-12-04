@@ -1,21 +1,21 @@
-"""Step 6: final experiments (the Oct 28 - Nov 24 plan).
+"""Final experiments (the Oct 28 - Nov 24 plan)
 
 Runs on the data that run_pipeline.py already saved (moves/, windows.parquet,
 scan_stats.json). Nothing is downloaded again.
 
-  E1  Rating estimator v2: drop the time-control shortcut and a redundant feature,
+  1.  Rating estimator v2: drop the time-control shortcut and a redundant feature,
       balance blitz/rapid within each rating band, tune XGBoost, add LightGBM and an MLP,
       and select the final model on validation MAE.
-  E2  Calibration: binned calibration curve, and a known-difference check that the
+  2.  Calibration: binned calibration curve, and a known-difference check that the
       slope correction (delta / b) recovers true rating gaps between real players.
-  E3  Final pressure penalty with a player-level (cluster) bootstrap, a placebo test on
+  3.  Final pressure penalty with a player-level (cluster) bootstrap, a placebo test on
       two adjacent normal-time windows, a difference-in-differences estimate,
       a position-adjusted estimate, alternative pressure thresholds, and a reweighting
       for which games carry engine evaluations.
-  E4  When pressure starts to hurt: adjusted odds of a mistake by clock remaining,
+  4.  When pressure starts to hurt: adjusted odds of a mistake by clock remaining,
       controlling for phase, move number, rating, time control and position, plus a
       breakpoint fit, in % of starting time and in seconds.
-  E5  Mistake classifier robustness: clock ablation and the win-probability label.
+  5.  Mistake classifier robustness: clock ablation and the win-probability label.
 
 Outputs: final_results.json, final_summary.md, figures/fig14-fig20.
 """
@@ -42,7 +42,7 @@ from .eda import BLUE, RED, INK2, WIDE_BANDS, plt, save
 from .features import FEATURES, aggregate, load_moves
 from .models import CLF_FEATURES, SEED, reg_metrics
 
-# E1: the time-control indicator is a sample-composition shortcut (r = -0.18 with rating),
+# 1: the time-control indicator is a sample-composition shortcut (r = -0.18 with rating),
 # and cp_max duplicates cp_std (Spearman 0.99).
 FEATURES_V2 = [f for f in FEATURES if f not in ("tc_rapid", "cp_max")]
 LIGHT = "#f0efec"
@@ -52,7 +52,7 @@ def log(msg):
     print(f"[{time.strftime('%H:%M:%S')}] {msg}", flush=True)
 
 
-# ================================================================== E1: rating estimator v2
+# 1: rating estimator v2
 def balance_weights(df):
     """Weights that give blitz and rapid equal total weight inside every rating band,
     so rating is no longer predictable from the time-control mix of the sample."""
@@ -156,7 +156,7 @@ def rating_models_v2(w, max_train=400_000):
                 rows=dict(train=len(tr), val=len(va), test=len(te))), fitted[best], va, te
 
 
-# ================================================================== E2: calibration
+# 2: calibration
 def calibration(model, va, te, out):
     pv = model(va[FEATURES_V2].to_numpy(np.float32))
     yv = va.player_elo.to_numpy(np.float64)
@@ -214,7 +214,7 @@ def calibration(model, va, te, out):
                                   for r in kdt.itertuples()]), float(b)
 
 
-# ================================================================== E3: penalty
+# 3: penalty
 def build_triplets(m, frac):
     """For each player-game whose clock drops below `frac` of base time: three windows of
     k moves each: `early` and `pre` (adjacent normal-time windows after the opening) and
@@ -445,7 +445,7 @@ def penalty_final(m, model, slope, data_dir, out):
     return res
 
 
-# ================================================================== E4: when does pressure hurt
+# 4: when does pressure hurt
 FRAC_EDGES = [0, .025, .05, .075, .10, .15, .20, .30, .50, 1.01]
 SEC_EDGES = [0, 10, 20, 30, 45, 60, 90, 120, 180, 1e9]
 
@@ -516,7 +516,7 @@ def adjusted_odds(m, out, max_rows=2_000_000):
     return out_res
 
 
-# ================================================================== E5: classifier robustness
+# 5: classifier robustness
 def classifier_robustness(m, out, max_rows=1_000_000):
     d = m[m.ply >= C.OPENING_PLIES].copy()
     d["elo_diff"] = d.player_elo.astype(np.float32) - d.opp_elo
@@ -566,7 +566,7 @@ def classifier_robustness(m, out, max_rows=1_000_000):
     return res
 
 
-# ================================================================== orchestration
+#  orchestration
 def write_summary(data_dir, R):
     L = ["# Final results", ""]
     a = R["E1_rating"]
