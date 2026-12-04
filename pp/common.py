@@ -1,13 +1,9 @@
 """Shared constants and helpers for the Pressure Penalty pipeline.
-
-All definitions that the report depends on live here, so the proposal, the code and
-the write-up never drift apart.
 """
 import math
 
-# ---------------------------------------------------------------- study definitions
 RATING_MIN, RATING_MAX = 800, 2400            # both players must be in this range
-BAND_WIDTH = 200                               # rating bands: 800-999, 1000-1199, ...
+BAND_WIDTH = 200                               # rating bands: 800-999, 1000-1199, etc
 BANDS = list(range(RATING_MIN, RATING_MAX, BAND_WIDTH))
 MIN_FULL_MOVES = 20                            # games shorter than this are dropped
 PRESSURE_FRAC = 0.10                           # "time pressure" = <10% of base time left
