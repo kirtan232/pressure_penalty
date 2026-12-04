@@ -1,0 +1,11 @@
+chess>=1.10
+zstandard
+requests
+pandas
+pyarrow
+numpy
+scikit-learn
+xgboost
+lightgbm
+statsmodels
+matplotlib
