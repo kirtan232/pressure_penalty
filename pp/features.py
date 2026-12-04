@@ -1,4 +1,4 @@
-"""Step 2: turn per-move rows into "playing strength" windows and pressure pairs.
+"""Turn per-move rows into "playing strength" windows and pressure pairs.
 
 A window is a run of consecutive moves by one player in one game (5-15 moves). Its
 features describe move quality and the positions faced. They contain NO clock
