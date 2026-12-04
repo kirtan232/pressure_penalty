@@ -1,4 +1,4 @@
-"""Training vs. validation loss curves (for the reports).
+"""Training vs. validation loss curves.
 
 Retrains the two XGBoost models with the same settings as models.py, but records the
 loss on the training and validation sets after every boosting round:
